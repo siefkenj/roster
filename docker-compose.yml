@@ -11,13 +11,16 @@ services:
         command: sh -c "rm -f /app/tmp/pids/server.pid && bundle exec rails s -p 3000 -b '0.0.0.0'"
         build: ./backend
         ports:
-            - "3000:3000"
+            # Published on localhost only by default: the backend trusts the
+            # X-Forwarded-User header, so it must only be reachable through the
+            # authenticating (Shibboleth) reverse proxy. Set BACKEND_BIND_ADDRESS
+            # only if the proxy runs on a different machine, and firewall the port.
+            - "${BACKEND_BIND_ADDRESS:-127.0.0.1}:3000:3000"
         environment:
             RAILS_ENV: ${RAILS_ENV}
             POSTGRES_DB: ${POSTGRES_DB}
             POSTGRES_USER: ${POSTGRES_USER}
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-            SECRET_KEY_BASE: ${SECRET_KEY_BASE}
             RAILS_SERVE_STATIC_FILES: ${RAILS_SERVE_STATIC_FILES}
             RAILS_LOG_TO_STDOUT: ${RAILS_LOG_TO_STDOUT}
             DEPARTMENT: ${DEPARTMENT}

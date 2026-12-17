@@ -3,7 +3,8 @@ services:
         command: yarn start
         build: ./frontend
         ports:
-            - "8000:8000"
+            # The Vite dev server must never be reachable from the network.
+            - "${FRONTEND_BIND_ADDRESS:-127.0.0.1}:8000:8000"
         volumes:
             - "./frontend:/app"
             - "./backend_storage:/storage_mounted_for_testing"

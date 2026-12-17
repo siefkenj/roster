@@ -1,5 +1,6 @@
 require_relative 'boot'
 
+require 'securerandom'
 require 'rails'
 # Pick the frameworks you want:
 require 'active_model/railtie'
@@ -33,6 +34,18 @@ module Roster
         # Middleware like session, flash, cookies can be added back manually.
         # Skip views, helpers and assets when generating a new resource.
         config.api_only = true
+
+        # Rails requires a `secret_key_base` in production, but this app never
+        # persists anything signed or encrypted with it (API-only: no sessions,
+        # no cookies, no stored signed URLs). A fresh random key on every boot is
+        # therefore safe, and means there is no secret to store or leak.
+        # (Rails still gives precedence to ENV['SECRET_KEY_BASE'] if it is set.)
+        config.secret_key_base = SecureRandom.hex(64)
+
+        # Active Storage is loaded but not used. Its routes (e.g.
+        # /rails/active_storage/disk/...) deserialize client-supplied signed
+        # data with Marshal, so don't expose them.
+        config.active_storage.draw_routes = false
 
         config.time_zone = 'Eastern Time (US & Canada)'
 
